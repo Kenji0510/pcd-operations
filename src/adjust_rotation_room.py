@@ -1,0 +1,121 @@
+import json
+import numpy as np
+import open3d as o3d
+
+# JSONファイルのパス
+json_path = "matrix_config.json"
+
+# JSONをロード
+with open(json_path, "r") as f:
+    matrix_config = json.load(f)
+
+# 各LiDARの回転行列（3x3部分のみ）を格納
+lidar_rotations = {}
+for key, mat in matrix_config.items():
+    mat_np = np.array(mat)
+    lidar_rotations[key] = mat_np[:4, :4]  # 3x3の回転行列部分のみ
+
+# 例: 各LiDARの回転行列を表示
+for lidar_id, rot in lidar_rotations.items():
+    np.set_printoptions(precision=16, suppress=False)
+    print(f"{lidar_id} rotation matrix:\n{rot}\n")
+
+# pcd_9601_path = "../data/single_data/sample_data/livox_lidar_3JEDKBS001G9601_3.pcd"
+# pcd_U011_path = "../data/single_data/sample_data/livox_lidar_3JEDKC50014U011_3.pcd"
+# pcd_X621_path = "../data/single_data/sample_data/livox_lidar_3JEDL3N0015X621_3.pcd"
+# pcd_4201_path = "../data/single_data/sample_data/livox_lidar_3JEDL76001L4201_3.pcd"
+# pcd_185_path = "../data/single_data/sample_data/livox_lidar_192_168_10_185_3.pcd"
+
+# pcd_9601_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-room/livox_lidar_3JEDKBS001G9601/voxelization/livox_lidar_3JEDKBS001G9601_6.pcd"
+# pcd_U011_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-room/livox_lidar_3JEDKC50014U011/voxelization/livox_lidar_3JEDKC50014U011_6.pcd"
+# pcd_X621_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-room/livox_lidar_3JEDL3N0015X621/voxelization/livox_lidar_3JEDL3N0015X621_6.pcd"
+# pcd_4201_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-room/livox_lidar_3JEDL76001L4201/voxelization/livox_lidar_3JEDL76001L4201_6.pcd"
+# pcd_185_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-room/livox_lidar_192_168_10_185/raw/livox_lidar_192_168_10_185_6.pcd"
+
+pcd_9601_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-person/livox_lidar_3JEDKBS001G9601/voxelization/livox_lidar_3JEDKBS001G9601_174.pcd"
+pcd_U011_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-person/livox_lidar_3JEDKC50014U011/voxelization/livox_lidar_3JEDKC50014U011_174.pcd"
+pcd_X621_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-person/livox_lidar_3JEDL3N0015X621/voxelization/livox_lidar_3JEDL3N0015X621_174.pcd"
+pcd_4201_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-person/livox_lidar_3JEDL76001L4201/voxelization/livox_lidar_3JEDL76001L4201_174.pcd"
+pcd_185_path = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/livox-pcd-person/livox_lidar_192_168_10_185/raw/livox_lidar_192_168_10_185_174.pcd"
+
+
+pcd_9601 = o3d.io.read_point_cloud(pcd_9601_path)
+pcd_U011 = o3d.io.read_point_cloud(pcd_U011_path)
+pcd_X621 = o3d.io.read_point_cloud(pcd_X621_path)
+pcd_4201 = o3d.io.read_point_cloud(pcd_4201_path)
+pcd_185 = o3d.io.read_point_cloud(pcd_185_path)
+
+def rot_z(deg: float) -> np.ndarray:
+    """Z 軸回りの回転行列を返す（同次 4×4）"""
+    rad = np.deg2rad(deg)
+    c, s = np.cos(rad), np.sin(rad)
+    return np.array([
+        [ c, -s, 0.0, 0.0],
+        [ s,  c, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+
+def rot_y(deg: float) -> np.ndarray:
+    """Y軸回りの回転行列を返す（同次 4×4）"""
+    rad = np.deg2rad(deg)
+    c, s = np.cos(rad), np.sin(rad)
+    return np.array([
+        [ c, 0.0,  s, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [-s, 0.0,  c, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+
+# 回転行列の調整
+# X direction: Light is -. Y direction: Under is +.
+offset = np.array([0.05, 0.05, 0.0])
+lidar_rotations["3JEDL3N0015X621"][:3, 3] += offset
+lidar_rotations["3JEDL3N0015X621"] = lidar_rotations["3JEDL3N0015X621"] @ rot_z(-3.0)
+
+offset = np.array([-0.03, 0.1, 0.0])
+lidar_rotations["3JEDKBS001G9601"][:3, 3] += offset
+lidar_rotations["3JEDKBS001G9601"] = lidar_rotations["3JEDKBS001G9601"] @ rot_z(-1.0)
+
+offset = np.array([-0.1, -0.1, 0.0])
+lidar_rotations["3JEDL76001L4201"][:3, 3] += offset
+lidar_rotations["3JEDL76001L4201"] = lidar_rotations["3JEDL76001L4201"] @ rot_z(0.0)
+
+offset = np.array([-0.2, -0.2, 0.0])
+lidar_rotations["3JEDKC50014U011"][:3, 3] += offset
+
+offset = np.array([-0.15, -23.0, 0.0])
+lidar_rotations["192_168_10_185"][:3, 3] += offset
+lidar_rotations["192_168_10_185"] = lidar_rotations["192_168_10_185"] @ rot_z(-97.0)
+lidar_rotations["192_168_10_185"] = lidar_rotations["192_168_10_185"] @ rot_y(-2.0)
+
+# 各点群に対して回転行列を適用
+pcd_185 = pcd_185.transform(lidar_rotations["192_168_10_185"])
+pcd_9601 = pcd_9601.transform(lidar_rotations["3JEDKBS001G9601"])
+pcd_U011 = pcd_U011.transform(lidar_rotations["3JEDKC50014U011"])
+pcd_X621 = pcd_X621.transform(lidar_rotations["3JEDL3N0015X621"])
+pcd_4201 = pcd_4201.transform(lidar_rotations["3JEDL76001L4201"])
+
+# 色を設定
+pcd_9601.paint_uniform_color([1, 0, 0])  # 赤
+pcd_U011.paint_uniform_color([0, 1, 0])  # 緑
+pcd_X621.paint_uniform_color([0, 0, 1])  # 青
+pcd_4201.paint_uniform_color([1, 1, 0])  # 黄
+pcd_185.paint_uniform_color([0, 1, 1])  # シアン
+
+# 合成された点群を保存
+combined_pcd = pcd_9601 + pcd_U011 + pcd_X621 + pcd_4201 + pcd_185
+
+# 可視化
+o3d.visualization.draw_geometries([combined_pcd])
+
+matrix_config_to_save = {}
+for key, mat in lidar_rotations.items():
+    matrix_config_to_save[key] = np.asarray(mat, dtype=np.float64).tolist()
+
+# JSONとして保存
+with open("adjusted_matrix_config.json", "w") as f:
+    json.dump(matrix_config_to_save, f, indent=4)
+
+# 保存された点群をPCD形式で保存
+o3d.io.write_point_cloud("../data/room_pcd/temp_adjusted_combined_pcd.pcd", combined_pcd)

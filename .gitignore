@@ -1,0 +1,8 @@
+pyvenv.cfg
+/data
+/bin
+/etc
+/lib
+/lib64
+/share
+/include
