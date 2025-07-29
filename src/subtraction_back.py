@@ -1,4 +1,6 @@
+import time
 import open3d as o3d
+import open3d.core as o3c
 import numpy as np
 import glob
 import os
@@ -42,6 +44,8 @@ for pcd_path in pcd_files_sorted:
     total_pcd = o3d.io.read_point_cloud(pcd_path)
     total_pcd = total_pcd.voxel_down_sample(voxel_size)
 
+    start_time = time.time()
+
     room_tree = o3d.geometry.KDTreeFlann(room_pcd)
     diff_indices = []
     for i, point in enumerate(np.asarray(total_pcd.points)):
@@ -54,6 +58,11 @@ for pcd_path in pcd_files_sorted:
     # o3d.io.write_point_cloud(save_path, background_diff_pcd)
     # print(f"Saved: {save_path}")
     background_diff_pcd = total_pcd.select_by_index(diff_indices)
+
+    end_time = time.time()  # 処理終了時間
+    processing_time = end_time - start_time
+    print(f"Processing time: {processing_time:.2f} seconds")
+
     if len(background_diff_pcd.points) > 0:
         save_path = os.path.join(save_dir, f"background_diff_{extract_number(os.path.basename(pcd_path))}.pcd")
         o3d.io.write_point_cloud(save_path, background_diff_pcd)
