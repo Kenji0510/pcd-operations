@@ -20,12 +20,12 @@ if len(room_pcd.points) == 0:
 print(f"Background point cloud loaded: {len(room_pcd.points)} points")
 
 # Downsample background point cloud to reduce memory usage
-room_pcd = room_pcd.voxel_down_sample(voxel_size)  # Use larger voxel size for background
+# room_pcd = room_pcd.voxel_down_sample(voxel_size)  # Use larger voxel size for background
 print(f"Background point cloud downsampled: {len(room_pcd.points)} points")
 
 # 対象ディレクトリ
-pcd_dir = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/lidar03/person/voxelized_combined_data"
-save_dir = "../data/background_diff/20250630/lidar03/person"
+pcd_dir = "/home/kenji/workspace/cpp/align_pcd/data/output/H927_hallway/bringAmazon/voxelized"
+save_dir = "../data/background_diff/h927-hallway/bringAmazon"
 os.makedirs(save_dir, exist_ok=True)
 
 # ファイル名から番号を抽出してソート

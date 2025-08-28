@@ -7,7 +7,7 @@ import os
 
 # PCDファイル群をナンバリング順に取得
 # pcd_dir = "/home/kenji/workspace/python3/mimotos_avias/data/removed_data"
-pcd_dir = "../data/background_diff/20250616-0916-bringSuitcase"
+pcd_dir = "../data/background_diff/h927-hallway/bringAmazon"
 pcd_files = sorted(
     glob.glob(os.path.join(pcd_dir, "background_diff_*.pcd")),
     key=lambda x: int(os.path.splitext(os.path.basename(x))[0].split('_')[-1])
@@ -79,15 +79,15 @@ for pcd_path in pcd_files:
         # クラスタごとに色を付与
         color = plt.get_cmap("tab20")(j / (max_label if max_label > 0 else 1))[:3]
         cluster.paint_uniform_color(color)
-        o3d.io.write_point_cloud(f"../data/dbscan/each_cluster/20250616-0916/cluster_{loop_index:02d}_{j:02d}.pcd", cluster)
+        o3d.io.write_point_cloud(f"../data/dbscan/h927-hallway/bringAmazon/each_cluster/cluster_{loop_index:02d}_{j:02d}.pcd", cluster)
 
 
 
     # 全体（色付き）の点群も保存
-    o3d.io.write_point_cloud(f"../data/dbscan/overall/20250616-0916/colored_clusters_{loop_index:02d}.pcd", pcd)
+    o3d.io.write_point_cloud(f"../data/dbscan/h927-hallway/bringAmazon/overall/colored_clusters_{loop_index:02d}.pcd", pcd)
 
     # --- クラスタ情報をJSONで保存 ---
-    with open(f"../data/dbscan/cluster_info/20250616-0916/cluster_info{loop_index:02d}.json", "w") as f:
+    with open(f"../data/dbscan/h927-hallway/bringAmazon/cluster_info/cluster_info{loop_index:02d}.json", "w") as f:
         json.dump(cluster_info, f, indent=2, ensure_ascii=False)
 
     loop_index += 1

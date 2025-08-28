@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # ディレクトリ内の全ての.pcdファイルを取得
-pcd_dir = "/home/kenji/workspace/cpp/align_pcd/data/alignment_data/by_mimotos_matrix/20250627/room/combined_data/"
+pcd_dir = "/home/kenji/workspace/cpp/align_pcd/data/output/H927_hallway/combined/"
 pcd_files = glob.glob(os.path.join(pcd_dir, "*.pcd"))
 
 # 全ての点群を読み込んでリストに格納
